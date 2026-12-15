@@ -79,6 +79,9 @@
       heroVideo.defaultMuted = true;
       var showVideo = function () { heroVideo.classList.add('ready'); };
       heroVideo.addEventListener('playing', showVideo);
+      heroVideo.addEventListener('canplay', showVideo);
+      heroVideo.addEventListener('loadeddata', showVideo);
+      if (heroVideo.readyState >= 2 || !heroVideo.paused) showVideo();
       var tryPlay = function () {
         var p = heroVideo.play();
         if (p && p.catch) p.catch(function () {});
