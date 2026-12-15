@@ -66,4 +66,32 @@
   window.addEventListener('resize', onScroll);
   updateHead();
   updateFilm();
+
+  // Hero film: play quietly behind the still; pause off-screen; still image is the fallback.
+  var heroVideo = document.querySelector('.hero-video');
+  if (heroVideo) {
+    if (reduce) {
+      heroVideo.pause();
+      heroVideo.removeAttribute('autoplay');
+      heroVideo.style.display = 'none';
+    } else {
+      heroVideo.muted = true;
+      heroVideo.defaultMuted = true;
+      var showVideo = function () { heroVideo.classList.add('ready'); };
+      heroVideo.addEventListener('playing', showVideo);
+      var tryPlay = function () {
+        var p = heroVideo.play();
+        if (p && p.catch) p.catch(function () {});
+      };
+      tryPlay();
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) tryPlay();
+            else heroVideo.pause();
+          });
+        }, { threshold: 0.05 }).observe(heroVideo);
+      }
+    }
+  }
 })();
